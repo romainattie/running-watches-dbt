@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: fct_activities
+    description: One row per session, whatever the watch. Shared sport names and shared units.
+    columns:
+      - name: activity_key
+        description: Source and original identifier, so two watches can never collide.
+        data_tests: [not_null, unique]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [garmin, suunto]
+      - name: activity_type
+        description: Sport, in the shared vocabulary of the activity_types seed.
+        data_tests: [not_null]
+      - name: week_start
+        description: Monday of the week, in local time.
+        data_tests: [not_null]
+      - name: pace_min_per_km
+        description: Decimal minutes per kilometre, runs only. 5.5 means 5:30 per km.
+      - name: cadence_spm
+        description: Steps per minute, both feet.
+      - name: stride_m
+        description: Stride length, in metres.
+
+  - name: running_weekly
+    description: One row per week of running, including the weeks without any run.
+    columns:
+      - name: week_start
+        data_tests: [not_null, unique]
+      - name: watches
+        description: Number of watches used that week. 2 for the week of the switch.
+      - name: pace_min_per_km
+        description: Total time divided by total distance.
+      - name: easy_share
+        description: Share of the time spent in heart rate zones 1 and 2.
+      - name: distance_km_4w_avg
+        description: Average weekly distance over the last four weeks.
+
+unit_tests:
+  - name: weekly_pace_is_weighted_by_distance
+    description: 1 km in 4 min and 9 km in 54 min give 5.8 min/km. The average of the two paces would say 5.0.
+    model: running_weekly
+    given:
+      - input: ref('fct_activities')
+        rows:
+          - {week_start: 2026-01-05, is_run: true, source: garmin, distance_m: 1000, duration_s: 240, hr_zone_1_s: 0, hr_zone_2_s: 0, hr_zone_3_s: 240, hr_zone_4_s: 0, hr_zone_5_s: 0}
+          - {week_start: 2026-01-05, is_run: true, source: garmin, distance_m: 9000, duration_s: 3240, hr_zone_1_s: 0, hr_zone_2_s: 3240, hr_zone_3_s: 0, hr_zone_4_s: 0, hr_zone_5_s: 0}
+    expect:
+      rows:
+        - {week_start: 2026-01-05, runs: 2, distance_km: 10.0, pace_min_per_km: 5.8, easy_share: 0.93}
+
+  - name: a_week_without_running_is_kept
+    model: running_weekly
+    given:
+      - input: ref('fct_activities')
+        rows:
+          - {week_start: 2026-01-05, is_run: true, source: garmin, distance_m: 10000, duration_s: 3000, hr_zone_1_s: 0, hr_zone_2_s: 0, hr_zone_3_s: 0, hr_zone_4_s: 0, hr_zone_5_s: 0}
+          - {week_start: 2026-01-19, is_run: true, source: suunto, distance_m: 20000, duration_s: 6000, hr_zone_1_s: 0, hr_zone_2_s: 0, hr_zone_3_s: 0, hr_zone_4_s: 0, hr_zone_5_s: 0}
+    expect:
+      rows:
+        - {week_start: 2026-01-05, runs: 1, distance_km: 10.0, distance_km_4w_avg: 10.0}
+        - {week_start: 2026-01-12, runs: 0, distance_km: 0.0, distance_km_4w_avg: 5.0}
+        - {week_start: 2026-01-19, runs: 1, distance_km: 20.0, distance_km_4w_avg: 10.0}

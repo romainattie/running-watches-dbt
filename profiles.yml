@@ -1,0 +1,8 @@
+# No secret here: the warehouse is a local DuckDB file.
+running_watches:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: running_watches.duckdb
+      threads: 4

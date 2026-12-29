@@ -1,0 +1,14 @@
+version: 2
+
+seeds:
+  - name: activity_types
+    description: One shared vocabulary for the sport names used by each watch. A new sport is one new line here.
+    columns:
+      - name: source
+        data_tests: [not_null]
+      - name: source_type
+        data_tests: [not_null]
+      - name: activity_type
+        data_tests: [not_null]
+      - name: is_run
+        data_tests: [not_null]

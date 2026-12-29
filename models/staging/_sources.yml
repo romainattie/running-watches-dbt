@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: garmin
+    description: Export of the Garmin watch, one JSON object per session.
+    tables:
+      - name: activities
+        config:
+          external_location: "read_json('raw/garmin_activities.json')"
+        columns:
+          - name: activityId
+            data_tests: [not_null, unique]
+
+  - name: suunto
+    description: Export of the Suunto watch, one JSON object per session.
+    tables:
+      - name: workouts
+        config:
+          external_location: "read_json('raw/suunto_workouts.json')"
+        columns:
+          - name: id
+            data_tests: [not_null, unique]

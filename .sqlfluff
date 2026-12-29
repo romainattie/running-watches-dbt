@@ -1,0 +1,11 @@
+[sqlfluff]
+templater = dbt
+dialect = duckdb
+max_line_length = 120
+# ambiguous.column_count: "select *" is safe here, the staging contracts pin the columns.
+# references.consistent: reads the JSON path "activityType"."typeKey" as a table name.
+exclude_rules = ambiguous.column_count, references.consistent, references.quoting, references.keywords, structure.column_order
+
+[sqlfluff:templater:dbt]
+project_dir = .
+profiles_dir = .

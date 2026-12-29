@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: int_activities_unioned
+    description: Every session from every watch, one row each, still with the sport names of the watch.

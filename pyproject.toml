@@ -1,0 +1,9 @@
+[project]
+name = "running-watches-dbt"
+version = "1.0.0"
+description = "Two running watches, two data formats, one clean table (dbt + DuckDB)."
+requires-python = ">=3.11,<3.14"
+dependencies = ["dbt-core>=1.10,<2", "dbt-duckdb>=1.9,<2"]
+
+[dependency-groups]
+dev = ["sqlfluff>=3.4,<5", "sqlfluff-templater-dbt>=3.4,<5"]

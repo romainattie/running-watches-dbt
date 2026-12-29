@@ -1,0 +1,7 @@
+source,source_type,activity_type,is_run
+garmin,running,running,true
+garmin,trail_running,trail_running,true
+garmin,cycling,cycling,false
+suunto,Run,running,true
+suunto,TrailRun,trail_running,true
+suunto,Ride,cycling,false

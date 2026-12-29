@@ -1,0 +1,127 @@
+version: 2
+
+# Both staging models sign the same contract: same columns, same types, same units.
+# If one watch drifts, the build stops here and not in a dashboard.
+models:
+  - name: stg_garmin__activities
+    description: Garmin sessions, in the shared format.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: source
+        data_type: varchar
+      - name: source_activity_id
+        data_type: varchar
+        data_tests: [not_null, unique]
+      - name: source_type
+        data_type: varchar
+        data_tests: [not_null]
+      - name: activity_name
+        data_type: varchar
+      - name: started_at_local
+        data_type: timestamp
+        data_tests: [not_null]
+      - name: distance_m
+        data_type: double
+      - name: duration_s
+        data_type: double
+        data_tests: [not_null]
+      - name: elevation_gain_m
+        data_type: double
+      - name: avg_hr
+        data_type: integer
+      - name: max_hr
+        data_type: integer
+      - name: cadence_spm
+        data_type: double
+      - name: stride_m
+        data_type: double
+      - name: hr_zone_1_s
+        data_type: integer
+      - name: hr_zone_2_s
+        data_type: integer
+      - name: hr_zone_3_s
+        data_type: integer
+      - name: hr_zone_4_s
+        data_type: integer
+      - name: hr_zone_5_s
+        data_type: integer
+
+  - name: stg_suunto__workouts
+    description: Suunto sessions, in the shared format.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: source
+        data_type: varchar
+      - name: source_activity_id
+        data_type: varchar
+        data_tests: [not_null, unique]
+      - name: source_type
+        data_type: varchar
+        data_tests: [not_null]
+      - name: activity_name
+        data_type: varchar
+      - name: started_at_local
+        data_type: timestamp
+        data_tests: [not_null]
+      - name: distance_m
+        data_type: double
+      - name: duration_s
+        data_type: double
+        data_tests: [not_null]
+      - name: elevation_gain_m
+        data_type: double
+      - name: avg_hr
+        data_type: integer
+      - name: max_hr
+        data_type: integer
+      - name: cadence_spm
+        data_type: double
+      - name: stride_m
+        data_type: double
+      - name: hr_zone_1_s
+        data_type: integer
+      - name: hr_zone_2_s
+        data_type: integer
+      - name: hr_zone_3_s
+        data_type: integer
+      - name: hr_zone_4_s
+        data_type: integer
+      - name: hr_zone_5_s
+        data_type: integer
+
+unit_tests:
+  - name: garmin_stride_is_converted_to_metres
+    model: stg_garmin__activities
+    given:
+      - input: source('garmin', 'activities')
+        format: sql
+        rows: |
+          select
+              1 as "activityId", {'typeKey': 'running'} as "activityType", 'Test' as "activityName",
+              '2026-01-06 18:00:00' as "startTimeLocal", 10000 as distance, 3000 as duration,
+              50 as "elevationGain", 150 as "averageHR", 170 as "maxHR",
+              170.0 as "averageRunningCadenceInStepsPerMinute", 118.0 as "avgStrideLength",
+              1 as "hrTimeInZone_1", 2 as "hrTimeInZone_2", 3 as "hrTimeInZone_3",
+              4 as "hrTimeInZone_4", 5 as "hrTimeInZone_5"
+    expect:
+      rows:
+        - {source_type: running, cadence_spm: 170, stride_m: 1.18, hr_zone_5_s: 5}
+
+  - name: suunto_cadence_counts_both_feet
+    model: stg_suunto__workouts
+    given:
+      - input: source('suunto', 'workouts')
+        format: sql
+        rows: |
+          select
+              'i1' as id, 'Run' as type, 'Test' as name, '2026-04-02T18:00:00' as start_date_local,
+              10000 as distance, 3000 as elapsed_time, 50 as total_elevation_gain,
+              150 as average_heartrate, 170 as max_heartrate, 85.0 as average_cadence,
+              1.18 as average_stride, [1, 2, 3, 4, 5] as hr_zone_times
+    expect:
+      rows:
+        - {source_type: Run, cadence_spm: 170, stride_m: 1.18, hr_zone_5_s: 5}

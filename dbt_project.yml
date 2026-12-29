@@ -1,0 +1,25 @@
+name: running_watches
+version: "1.0.0"
+profile: running_watches
+require-dbt-version: ">=1.10.0"
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  running_watches:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  running_watches:
+    activity_types:
+      +column_types:
+        source: varchar
+        source_type: varchar
+        activity_type: varchar
+        is_run: boolean
